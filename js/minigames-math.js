@@ -193,6 +193,18 @@ window.MiniGames = (function () {
       ]
     });
   };
+  _games['game-2-3'] = function (el) {
+    return mountMatchGame(el, {
+      cats: [{ id: 'ok', label: '🧭 Може шестаром' }, { id: 'no', label: '🚫 НЕ може шестаром' }],
+      items: [
+        { text: 'Угао од 75° (= 60° + 15°)', cat: 'ok' },
+        { text: 'Угао од 20° или 50°', cat: 'no' },
+        { text: 'Угао од 135° (= 90° + 45°)', cat: 'ok' },
+        { text: 'Угао од 40° (само шестар/лењир)', cat: 'no' },
+        { text: 'Углови 60°, 120°, 30° и 45°', cat: 'ok' }
+      ]
+    });
+  };
 
   return {
     registerMiniGames: function (m) { Object.assign(_games, m); },

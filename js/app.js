@@ -295,6 +295,8 @@
 
       <section class="chapters-grid" id="chapters-grid"></section>
 
+      <section class="vulkan-roadmap-banner" id="vulkan-roadmap-host"></section>
+
       <section class="kontrolni-banner" style="margin-top:26px;">
         <img src="${CFG.bannerImage || CFG.heroImage || featCh.image}" alt="Тест знања" />
         <div>
@@ -368,6 +370,51 @@
       });
       grid.appendChild(card);
     });
+
+    const vkHost = root.querySelector('#vulkan-roadmap-host');
+    if (vkHost && global.VULKAN_MATH_DATA && global.VULKAN_MATH_DATA.chapters) {
+      let activeVkIdx = 0;
+      function renderVulkanMap() {
+        const chs = global.VULKAN_MATH_DATA.chapters;
+        const vkCh = chs[activeVkIdx];
+        vkHost.innerHTML = `
+          <div class="vulkan-rm-head">
+            <div>
+              <span class="vulkan-code-pill">📘 ${global.VULKAN_MATH_DATA.publisher}</span>
+              <h3>🗺️ Садржај уџбеника Вулкан знање (${vkCh.title} · ${vkCh.pages})</h3>
+              <p>Примена наученог: стр. ${vkCh.applyPage} · Кликни било коју наставну јединицу за одлазак у модул!</p>
+            </div>
+            <div class="vulkan-tabs">
+              ${chs.map((c, i) => `<button type="button" class="step-tab ${i === activeVkIdx ? 'active' : ''}" data-vk-ch="${i}">Глава ${i + 1}</button>`).join('')}
+            </div>
+          </div>
+          <div class="vulkan-lesson-grid">
+            ${vkCh.lessons.map((vl) => {
+              const target = BookIndex.getLesson(vl.targetId);
+              const done = target && (progress.stars[target.id] || 0) > 0;
+              return `
+                <button type="button" class="vulkan-lesson-row ${done ? 'done' : ''}" data-vk-lid="${vl.targetId}">
+                  <span class="vulkan-lcode">${vl.code}</span>
+                  <span class="vulkan-lmain">
+                    <strong>${vl.t}</strong>
+                    <small>стр. ${vl.p} · Модул ${target ? `${target.chapterNum}.${target.partNum}` : ''}</small>
+                  </span>
+                  <span class="vulkan-go">${done ? '✓ ' : ''}Отвори →</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        vkHost.querySelectorAll('[data-vk-ch]').forEach((b) => {
+          b.addEventListener('click', () => { activeVkIdx = Number(b.dataset.vkCh); renderVulkanMap(); });
+        });
+        vkHost.querySelectorAll('[data-vk-lid]').forEach((b) => {
+          b.addEventListener('click', () => openLesson(b.dataset.vkLid));
+        });
+        Translit.applyToNode(vkHost);
+      }
+      renderVulkanMap();
+    }
 
     Translit.applyToNode(root);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -451,6 +498,7 @@
           <h3>${lesson.shortTitle}</h3>
           <p>${lesson.subtitle}</p>
           <div class="lesson-card-tags">
+            ${lesson.vulkanCode ? `<span class="tag-chip vulkan-code-pill">📘 ${lesson.vulkanCode}</span>` : ''}
             ${(global.RichContent && global.RichContent[lesson.id] && global.RichContent[lesson.id].livingVideo) ? '<span class="tag-chip living-chip">🎬 Оживљена слика</span>' : ''}
             <span class="tag-chip game">${lesson.gameTag}</span>
             <span class="tag-chip quiz">🎯 ${lesson.quiz.length}+ задатака</span>
@@ -503,7 +551,7 @@
       <!-- Lesson Hero -->
       <section class="lesson-hero" id="sec-learn">
         <div>
-          <span class="hero-tag">${ch.icon} Област ${ch.num}: ${ch.shortTitle} · Део ${lesson.partNum} од ${lesson.totalInChapter}</span>
+          <span class="hero-tag">${ch.icon} Глава ${ch.num}: ${ch.shortTitle} · Део ${lesson.partNum} од ${lesson.totalInChapter}${lesson.vulkanCode ? ` · 📘 ${lesson.vulkanCode}` : ''}</span>
           <h1>${lesson.title}</h1>
           <p class="lead">${lesson.subtitle}</p>
           <div class="lesson-card-tags">

@@ -381,6 +381,31 @@ window.FormulaAnimations = (function () {
     });
   };
 
+  _anims['2-3'] = function (h) {
+    return makeVisualMath(h, 'Конструкција углова (Вулкан 2.5): 60°, 120°, 30°, 45°, 75°, 135°', 'Од 60° (једнакостр. △) и 90° (нормала) симетралом и сабирањем градимо све конструктивне углове!', function (ctx, t) {
+      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, 760, 245);
+      var ox = 175, oy = 188;
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + 220, oy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + 110, oy - 155); ctx.stroke();
+      ctx.strokeStyle = '#0891b2'; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + 195, oy - 98); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy - 158); ctx.stroke();
+      ctx.setLineDash([]);
+      var p = (Math.sin(t) * 0.5 + 0.5);
+      ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(ox, oy, 118, -Math.PI / 3 * (0.4 + 0.6 * p), 0); ctx.stroke();
+      txt(ctx, '90°', ox - 16, 48, { bold: true, color: '#0891b2' });
+      txt(ctx, '60°', ox + 118, 44, { bold: true, color: '#0f172a' });
+      txt(ctx, 'Симетрала → 30° / 15°', ox + 200, 92, { bold: true, color: '#0891b2' });
+      pill(ctx, 430, 34, 295, 166, 16, '#ffffff', '#0891b2');
+      txt(ctx, 'ВУЛКАН 2.5 ТАБЛИЦА:', 577, 64, { bold: true, align: 'center', color: '#0e7490', size: 14 });
+      txt(ctx, '30° = 60° : 2   |   45° = 90° : 2', 577, 102, { bold: true, align: 'center', size: 13 });
+      txt(ctx, '75° = 60° + 15° |   135° = 90° + 45°', 577, 134, { bold: true, align: 'center', size: 13 });
+      txt(ctx, '120° = 60° + 60° |   20°, 40°, 50° ✗', 577, 166, { bold: true, align: 'center', size: 13, color: '#be123c' });
+    });
+  };
+
   return {
     registerAnimations: function (m) { Object.assign(_anims, m); },
     mountFormulaAnimation: function (host, key) {
