@@ -264,7 +264,11 @@
           </div>
         </div>
         <div class="hero-media-box">
-          <img src="${CFG.heroImage || featCh.image}" alt="${CFG.subjectName || 'Нађа 6. разред'}" style="width:100%;height:100%;object-fit:cover;border-radius:18px;" />
+          ${CFG.heroVideo
+            ? `<video id="hero-veo-video" autoplay muted loop playsinline poster="${CFG.heroImage || featCh.image}" src="${CFG.heroVideo}" style="width:100%;height:100%;object-fit:cover;border-radius:18px;" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"></video>
+               <img src="${CFG.heroImage || featCh.image}" alt="${CFG.subjectName || 'Нађа 6. разред'}" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:18px;" />
+               <button type="button" class="hero-vid-toggle" id="hero-vid-toggle" title="Паузирај / Пусти видео">⏸</button>`
+            : `<img src="${CFG.heroImage || featCh.image}" alt="${CFG.subjectName || 'Нађа 6. разред'}" style="width:100%;height:100%;object-fit:cover;border-radius:18px;" />`}
           <span class="media-badge">${CFG.heroCaption || (CFG.subjectName + ' СА НАЂОМ 🌟')}</span>
         </div>
       </section>
@@ -291,6 +295,19 @@
       </section>
     `;
 
+    const vidToggleBtn = root.querySelector('#hero-vid-toggle');
+    const heroVideoEl = root.querySelector('#hero-veo-video');
+    if (vidToggleBtn && heroVideoEl) {
+      vidToggleBtn.addEventListener('click', () => {
+        if (heroVideoEl.paused) {
+          heroVideoEl.play().catch(() => {});
+          vidToggleBtn.textContent = '⏸';
+        } else {
+          heroVideoEl.pause();
+          vidToggleBtn.textContent = '▶';
+        }
+      });
+    }
     root.querySelector('#hero-ch3-btn').addEventListener('click', () => openChapter(featId));
     root.querySelector('#hero-kontrolni-btn').addEventListener('click', () => openKontrolni(featId));
     root.querySelector('#banner-kontrolni-btn').addEventListener('click', () => openKontrolni(featId));
@@ -497,6 +514,10 @@
         `).join('')}
       </section>
 
+      <!-- Multi-Style Explainer Modes & Rich Visual Gallery -->
+      <div id="sec-explainers"></div>
+      <div id="sec-gallery"></div>
+
       <!-- HD Widescreen Learning Studio: Live Visual Formula Animation + Worked School Example side-by-side! -->
       <section class="learn-studio-grid" id="sec-formula-anim">
         <div class="formula-anim-studio" id="formula-anim-host"></div>
@@ -579,9 +600,116 @@
     if (mgCleanup) cleanups.push(mgCleanup);
     attachMobileCanvasZoom(mgHost);
 
-    // Mount End-of-Lesson Quiz
+    // Mount Multi-Style Explainers (story / causal chain / visual / step-by-step / trap comparison)
+    const rich = (global.RichContent && global.RichContent[lesson.id]) || {};
+    const explainers = lesson.explainers || rich.explainers;
+    const expHost = root.querySelector('#sec-explainers');
+    if (expHost && explainers && explainers.length) {
+      let activeExp = 0;
+      function renderExplainers() {
+        const cur = explainers[activeExp];
+        let bodyHtml = cur.html || '';
+        if (cur.steps && cur.steps.length) {
+          bodyHtml = `
+            <div class="step-revealer" data-step-wrap>
+              <div class="step-cards-list">
+                ${cur.steps.map((st, idx) => `
+                  <div class="step-reveal-card ${idx === 0 ? 'visible' : 'hidden'}" data-step-idx="${idx}">
+                    <span class="step-num-badge">Корак ${idx + 1} / ${cur.steps.length}</span>
+                    <div><strong>${st.title}</strong><p style="margin:4px 0 0;">${st.text}</p></div>
+                  </div>
+                `).join('')}
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-next-step">👉 Прикажи следећи корак</button>
+                <button type="button" class="btn btn-soft btn-sm" id="btn-reset-steps">🔄 Поново од 1. корака</button>
+              </div>
+            </div>
+          `;
+        }
+        expHost.innerHTML = `
+          <section class="explainer-studio">
+            <div class="explainer-head">
+              <h3>🧠 Изабери начин објашњења (више углова за лакше учење!)</h3>
+              <div class="explainer-tabs">
+                ${explainers.map((e, i) => `<button type="button" class="explainer-tab ${i === activeExp ? 'active' : ''}" data-eidx="${i}">${e.label}</button>`).join('')}
+              </div>
+            </div>
+            <div class="explainer-panel">${bodyHtml}</div>
+          </section>
+        `;
+        expHost.querySelectorAll('.explainer-tab').forEach((tb) => {
+          tb.addEventListener('click', () => { activeExp = Number(tb.dataset.eidx); renderExplainers(); });
+        });
+        const nextStepBtn = expHost.querySelector('#btn-next-step');
+        const resetStepBtn = expHost.querySelector('#btn-reset-steps');
+        if (nextStepBtn) {
+          let shown = 1;
+          nextStepBtn.addEventListener('click', () => {
+            if (shown < cur.steps.length) {
+              const card = expHost.querySelector(`[data-step-idx="${shown}"]`);
+              if (card) { card.classList.remove('hidden'); card.classList.add('visible'); }
+              shown++;
+              if (shown >= cur.steps.length) nextStepBtn.disabled = true;
+            }
+          });
+          if (cur.steps.length <= 1) nextStepBtn.disabled = true;
+        }
+        if (resetStepBtn) {
+          resetStepBtn.addEventListener('click', () => { renderExplainers(); });
+        }
+        if (global.Translit) global.Translit.applyToNode(expHost);
+      }
+      renderExplainers();
+    }
+
+    // Mount Gallery Strip + Fullscreen Lightbox
+    const gallery = lesson.gallery || rich.gallery;
+    const galHost = root.querySelector('#sec-gallery');
+    if (galHost && gallery && gallery.length) {
+      galHost.innerHTML = `
+        <section class="gallery-section">
+          <h3>🖼️ Галерија слика, мапа и визуелних шема (кликни за увећање)</h3>
+          <div class="gallery-grid">
+            ${gallery.map((g, gi) => `
+              <figure class="gallery-card" data-gidx="${gi}" tabindex="0" role="button" aria-label="Увећај приказ">
+                <div class="gallery-media">
+                  ${g.src ? `<img src="${g.src}" alt="${g.caption}" loading="lazy" />` : (g.svg || '')}
+                  ${g.badge ? `<span class="gallery-badge">${g.badge}</span>` : ''}
+                </div>
+                <figcaption>${g.caption}</figcaption>
+              </figure>
+            `).join('')}
+          </div>
+        </section>
+      `;
+      galHost.querySelectorAll('.gallery-card').forEach((fc) => {
+        const openLb = () => {
+          const item = gallery[Number(fc.dataset.gidx)];
+          const lb = document.getElementById('img-lightbox');
+          const lbMedia = document.getElementById('lightbox-media');
+          const lbCap = document.getElementById('lightbox-caption');
+          if (!lb || !lbMedia || !item) return;
+          lbMedia.innerHTML = item.src
+            ? `<img src="${item.src}" alt="${item.caption}" />`
+            : (item.svg || '');
+          if (lbCap) lbCap.textContent = item.caption || '';
+          lb.classList.remove('hidden');
+          if (global.Translit) global.Translit.applyToNode(lb);
+        };
+        fc.addEventListener('click', openLb);
+        fc.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(); } });
+      });
+      if (global.Translit) global.Translit.applyToNode(galHost);
+    }
+
+    // Mount End-of-Lesson Quiz (including any creative interactive questions from RichContent)
+    const effectiveQuiz = (rich.creativeQuiz && rich.creativeQuiz.length)
+      ? lesson.quiz.concat(rich.creativeQuiz)
+      : lesson.quiz;
+    const effectiveLesson = Object.assign({}, lesson, { quiz: effectiveQuiz });
     const qHost = root.querySelector('#sec-quiz');
-    QuizEngine.renderLessonQuiz(qHost, lesson, (lessonId, stars) => {
+    QuizEngine.renderLessonQuiz(qHost, effectiveLesson, (lessonId, stars) => {
       const prev = progress.stars[lessonId] || 0;
       if (stars > prev) {
         progress.stars[lessonId] = stars;
@@ -667,6 +795,15 @@
         window.chrome.webview.postMessage('close-app');
       });
     }
+
+    const lbEl = document.getElementById('img-lightbox');
+    const lbClose = document.getElementById('lightbox-close');
+    const lbBackdrop = document.getElementById('lightbox-backdrop');
+    if (lbClose && lbEl) lbClose.addEventListener('click', () => lbEl.classList.add('hidden'));
+    if (lbBackdrop && lbEl) lbBackdrop.addEventListener('click', () => lbEl.classList.add('hidden'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lbEl && !lbEl.classList.contains('hidden')) lbEl.classList.add('hidden');
+    });
 
     const drawer = document.getElementById('formula-drawer');
     const drawerTitle = document.getElementById('drawer-title');

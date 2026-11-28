@@ -304,7 +304,7 @@ window.Kontrolni = (function () {
           '<button class="btn btn-primary btn-sm k-check-one" data-idx="' + idx + '">Провери</button>' +
         '</div>' +
         '<div class="feedback-box ' + (ts.checked ? (ts.ok ? 'show good' : 'show bad') : '') + '" id="k-fb-' + idx + '">' +
-          (ts.checked ? (ts.ok ? '<strong>Браво Нађо! 🌟</strong> ' + t.fullSolutionHtml : '<strong>Погледај поступак:</strong> ' + t.fullSolutionHtml + '<br><em>Савет: ' + t.trick + '</em>') : '') +
+          (ts.checked ? (ts.ok ? '<strong>Браво Нађа! 🌟</strong> ' + t.fullSolutionHtml : '<strong>Погледај поступак:</strong> ' + t.fullSolutionHtml + '<br><em>Савет: ' + t.trick + '</em>') : '') +
         '</div>' +
       '</div>';
     }).join('');
@@ -353,7 +353,7 @@ window.Kontrolni = (function () {
       var fb = hostEl.querySelector('#k-fb-' + idx);
       fb.className = 'feedback-box show ' + (allOk ? 'good' : 'bad');
       fb.innerHTML = allOk
-        ? '<strong>Браво Нађо! 🌟 Поступак, број и јединица су тачни!</strong><br>' + t.fullSolutionHtml
+        ? '<strong>Браво Нађа! 🌟 Поступак, број и јединица су тачни!</strong><br>' + t.fullSolutionHtml
         : '<strong>Провери поступак, број или јединицу:</strong><br>' + t.fullSolutionHtml + '<br><em>Трик: ' + t.trick + '</em>';
       if (cel && window.Celebrate) {
         if (allOk) window.Celebrate.celebrateAnswer('Тачан задатак ' + t.num + '! 🌟', '+20 звездица!', true);
@@ -372,7 +372,7 @@ window.Kontrolni = (function () {
       var grade = Math.max(1, Math.round(1 + 4 * (c / cfg.tasks.length)));
       onGradeSaved(activeChKey, grade, c, cfg.tasks.length);
       hostEl.querySelector('#k-summary').innerHTML = '<div class="feedback-box show ' + (grade >= 4 ? 'good' : 'bad') + '"><strong>Резултат: ' + c + ' / ' + cfg.tasks.length + ' · Оцена: ' + grade + '</strong></div>';
-      if (grade >= 4 && window.Celebrate) window.Celebrate.showVictoryModal('БРАВО НАЂО! Оцена ' + grade + '! 🏆', 'Одлично си решила контролну из Математике!', onBackHome);
+      if (grade >= 4 && window.Celebrate) window.Celebrate.showVictoryModal('БРАВО НАЂА! Оцена ' + grade + '! 🏆', 'Одлично си решила контролну из Математике!', onBackHome);
     });
 
     hostEl.querySelector('#k-reset').addEventListener('click', function () {
