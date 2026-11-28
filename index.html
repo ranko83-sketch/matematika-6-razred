@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Математика са Нађом · 6. разред (Бројеви, геометрија и контролни)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=12" />
+  <link rel="stylesheet" href="css/theme.css?v=12" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button class="btn-mobile-menu" id="btn-mobile-menu" aria-label="Отвори мени области и лекција" title="Мени области и лекција">☰</button>
+        <button class="brand-btn" id="btn-home" title="Повратак на почетну">
+          <span class="brand-star" style="background:linear-gradient(135deg,#4338ca,#6366f1);">📐</span>
+          <span class="brand-text">
+            <strong>Математика са Нађом</strong>
+            <small>6. разред · Конструкције, бројеви и контролни</small>
+          </span>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="progress-pill" title="Укупно освојене звездице">
+          <span class="pill-ico">⭐</span>
+          <span id="total-stars">0</span>
+          <span class="pill-sep">|</span>
+          <span id="done-lessons">0/14</span>
+        </div>
+
+        <button class="btn-kontrolni-nav" id="btn-kontrolni-top" title="Контролна вежба са оценом 1–5!">
+          📝 Контролни
+        </button>
+
+        <button class="icon-pill no-translit" id="btn-script-toggle" title="Пребаци ћирилицу / латиницу">
+          <span id="script-label">Ћир → Lat</span>
+        </button>
+
+        <button class="icon-pill" id="btn-sound-toggle" title="Укључи или искључи звук">
+          <span id="sound-icon">🔊</span>
+        </button>
+
+        <button class="icon-pill" id="btn-fullscreen-toggle" title="Цео екран (F11)">
+          ⛶
+        </button>
+
+        <button class="icon-pill icon-pill-close hidden" id="btn-native-close" title="Затвори програм (Alt+F4)">
+          ✕ Затвори
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+  <div class="desktop-shell">
+    <aside id="app-sidebar" class="app-sidebar" aria-label="Навигација кроз области и лекције"></aside>
+    <main id="app-root" class="app-root"></main>
+  </div>
+
+  <!-- Floating celebration toast (video + confetti + chime) -->
+  <div id="celebration-toast" class="celebration-toast hidden" role="status" aria-live="polite">
+    <div class="celebration-toast-card">
+      <div class="toast-video-wrap">
+        <video id="toast-video" muted loop playsinline preload="auto">
+          <source src="media/celebration.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="toast-copy">
+        <div class="toast-badge">+1 ⭐ Браво!</div>
+        <h4 id="toast-title">Сјајно, Нађо!</h4>
+        <p id="toast-sub">Тачан одговор!</p>
+      </div>
+      <button id="toast-close" class="toast-close" aria-label="Затвори">✕</button>
+    </div>
+  </div>
+
+  <!-- End-of-lesson celebration modal -->
+  <div id="victory-modal" class="victory-modal hidden" role="dialog" aria-modal="true">
+    <div class="victory-backdrop" id="victory-backdrop"></div>
+    <div class="victory-card">
+      <div class="victory-video-frame">
+        <video id="victory-video" muted loop playsinline preload="auto">
+          <source src="media/celebration.mp4" type="video/mp4" />
+        </video>
+        <div class="victory-ribbon" id="victory-ribbon">🏆 БРАВО НАЂО!</div>
+      </div>
+      <div class="victory-body">
+        <h2 id="victory-title">Лекција је савладана!</h2>
+        <p id="victory-msg">Освојила си сјајан резултат и савладала математичке задатке!</p>
+        <div class="victory-stars" id="victory-stars">⭐⭐⭐</div>
+        <div class="victory-actions">
+          <button class="btn btn-primary" id="victory-next">Следећа лекција ➜</button>
+          <button class="btn btn-ghost" id="victory-close">Настави</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Quick Helper Button & Drawer -->
+  <button id="btn-formula-sheet" class="fab-formulas" title="📐 Све математичке формуле 6. разреда">
+    <span>📐</span><span>Формуле</span>
+  </button>
+
+  <aside id="formula-drawer" class="formula-drawer hidden" aria-label="📐 Све математичке формуле 6. разреда">
+    <div class="drawer-header">
+      <h3 id="drawer-title">📐 Све математичке формуле 6. разреда</h3>
+      <button id="drawer-close" class="drawer-close">✕</button>
+    </div>
+    <div class="drawer-content" id="formula-drawer-body"></div>
+  </aside>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <script src="js/translit.js?v=12"></script>
+  <script src="js/chapters-index.js?v=12"></script>
+  <script src="js/lessons-math-part1.js?v=12"></script>
+  <script src="js/lessons-math-part2.js?v=12"></script>
+  <script src="js/formula-animations-math.js?v=12"></script>
+  <script src="js/minigames-math.js?v=12"></script>
+  <script src="js/quiz-generator-math.js?v=12"></script>
+  <script src="js/quiz-engine.js?v=12"></script>
+  <script src="js/kontrolni-math.js?v=12"></script>
+  <script src="js/celebrate.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
+</body>
+</html>
