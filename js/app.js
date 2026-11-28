@@ -90,6 +90,15 @@
     cleanups = [];
   }
 
+  function getPortalUrl() {
+    const h = window.location.hostname;
+    const p = window.location.pathname || '';
+    if ((h === '127.0.0.1' || h === 'localhost') && /\/nadja-[^/]+\//.test(p)) {
+      return '../nadja-skola/index.html';
+    }
+    return 'https://ranko83-sketch.github.io/nadja-6-razred/';
+  }
+
   /* ===================== MOBILE DRAWER & CANVAS ZOOM HELPERS ===================== */
   function openMobileDrawer() {
     const sb = document.getElementById('app-sidebar');
@@ -140,6 +149,10 @@
           <strong>📚 Садржај књиге</strong>
           <button type="button" class="sb-mobile-close" id="sb-mobile-close" aria-label="Затвори мени">✕</button>
         </div>
+        <a class="sb-nav-item sb-portal-link" id="sb-portal-link" href="${getPortalUrl()}" title="Врати се на избор свих књига">
+          <span class="sb-ico">🏫</span>
+          <span class="sb-lbl">← Избор књига (Сви предмети)</span>
+        </a>
         <button class="sb-nav-item sb-home ${currentRoute.type === 'home' ? 'active' : ''}" id="sb-home">
           <span class="sb-ico">📚</span>
           <span class="sb-lbl">Цела књига (${BookIndex.CHAPTERS.length} обл.)</span>
@@ -438,6 +451,7 @@
           <h3>${lesson.shortTitle}</h3>
           <p>${lesson.subtitle}</p>
           <div class="lesson-card-tags">
+            ${(global.RichContent && global.RichContent[lesson.id] && global.RichContent[lesson.id].livingVideo) ? '<span class="tag-chip living-chip">🎬 Оживљена слика</span>' : ''}
             <span class="tag-chip game">${lesson.gameTag}</span>
             <span class="tag-chip quiz">🎯 ${lesson.quiz.length}+ задатака</span>
           </div>
@@ -497,9 +511,20 @@
           </div>
         </div>
         <div>
-          <img src="${lesson.image}" alt="${lesson.shortTitle}" />
+          ${(global.RichContent && global.RichContent[lesson.id] && global.RichContent[lesson.id].livingVideo)
+            ? `<div class="living-media-box">
+                 <video id="lesson-living-video" src="${global.RichContent[lesson.id].livingVideo.src}" poster="${global.RichContent[lesson.id].livingVideo.poster || lesson.image}" autoplay muted loop playsinline preload="metadata"></video>
+                 <img id="lesson-original-img" class="hidden" src="${global.RichContent[lesson.id].livingVideo.poster || lesson.image}" alt="${lesson.shortTitle}" />
+                 <span class="living-badge">🎬 Оживљена слика · Veo</span>
+                 <div class="living-controls">
+                   <button type="button" class="living-ctrl-btn" id="btn-living-play" title="Паузирај / Пусти анимацију">⏸</button>
+                   <button type="button" class="living-ctrl-btn" id="btn-living-compare" title="Упореди оригиналну слику и покрет">🖼️ Оригинал</button>
+                   <button type="button" class="living-ctrl-btn" id="btn-living-zoom" title="Увећај преко екрана">🔍</button>
+                 </div>
+               </div>`
+            : `<img src="${lesson.image}" alt="${lesson.shortTitle}" />`}
           <p style="margin:7px 0 0;font-size:0.82rem;color:var(--ink-muted);text-align:center;font-weight:700;">
-            ${lesson.imageCaption}
+            ${(global.RichContent && global.RichContent[lesson.id] && global.RichContent[lesson.id].livingVideo && global.RichContent[lesson.id].livingVideo.caption) || lesson.imageCaption}
           </p>
         </div>
       </section>
@@ -602,6 +627,59 @@
 
     // Mount Multi-Style Explainers (story / causal chain / visual / step-by-step / trap comparison)
     const rich = (global.RichContent && global.RichContent[lesson.id]) || {};
+    if (rich.livingVideo) {
+      const lv = rich.livingVideo;
+      const vidEl = root.querySelector('#lesson-living-video');
+      const origImgEl = root.querySelector('#lesson-original-img');
+      const playBtn = root.querySelector('#btn-living-play');
+      const cmpBtn = root.querySelector('#btn-living-compare');
+      const zoomBtn = root.querySelector('#btn-living-zoom');
+      let showingOriginal = false;
+      if (playBtn && vidEl) {
+        playBtn.addEventListener('click', () => {
+          if (showingOriginal) return;
+          if (vidEl.paused) {
+            vidEl.play().catch(() => {});
+            playBtn.textContent = '⏸';
+          } else {
+            vidEl.pause();
+            playBtn.textContent = '▶';
+          }
+        });
+      }
+      if (cmpBtn && vidEl && origImgEl) {
+        cmpBtn.addEventListener('click', () => {
+          showingOriginal = !showingOriginal;
+          if (showingOriginal) {
+            vidEl.pause();
+            vidEl.classList.add('hidden');
+            origImgEl.classList.remove('hidden');
+            cmpBtn.textContent = '🎬 Покрет';
+            if (playBtn) playBtn.disabled = true;
+          } else {
+            origImgEl.classList.add('hidden');
+            vidEl.classList.remove('hidden');
+            vidEl.play().catch(() => {});
+            cmpBtn.textContent = '🖼️ Оригинал';
+            if (playBtn) { playBtn.disabled = false; playBtn.textContent = '⏸'; }
+          }
+          if (global.Translit) global.Translit.applyToNode(cmpBtn);
+        });
+      }
+      if (zoomBtn) {
+        zoomBtn.addEventListener('click', () => {
+          const lb = document.getElementById('img-lightbox');
+          const lbMedia = document.getElementById('lightbox-media');
+          const lbCap = document.getElementById('lightbox-caption');
+          if (!lb || !lbMedia) return;
+          lbMedia.innerHTML = `<video src="${lv.src}" poster="${lv.poster || lesson.image}" autoplay muted loop playsinline controls style="width:100%;max-height:72vh;border-radius:14px;"></video>`;
+          if (lbCap) lbCap.textContent = lv.caption || lesson.imageCaption || '';
+          lb.classList.remove('hidden');
+          if (global.Translit) global.Translit.applyToNode(lb);
+        });
+      }
+      cleanups.push(() => { if (vidEl) { try { vidEl.pause(); } catch (e) {} } });
+    }
     const explainers = lesson.explainers || rich.explainers;
     const expHost = root.querySelector('#sec-explainers');
     if (expHost && explainers && explainers.length) {
@@ -676,6 +754,7 @@
                 <div class="gallery-media">
                   ${g.src ? `<img src="${g.src}" alt="${g.caption}" loading="lazy" />` : (g.svg || '')}
                   ${g.badge ? `<span class="gallery-badge">${g.badge}</span>` : ''}
+                  ${g.video ? '<span class="gallery-vid-pill">🎬 Veo покрет</span>' : ''}
                 </div>
                 <figcaption>${g.caption}</figcaption>
               </figure>
@@ -690,9 +769,9 @@
           const lbMedia = document.getElementById('lightbox-media');
           const lbCap = document.getElementById('lightbox-caption');
           if (!lb || !lbMedia || !item) return;
-          lbMedia.innerHTML = item.src
-            ? `<img src="${item.src}" alt="${item.caption}" />`
-            : (item.svg || '');
+          lbMedia.innerHTML = item.video
+            ? `<video src="${item.video}" poster="${item.src || ''}" autoplay muted loop playsinline controls style="width:100%;max-height:72vh;border-radius:14px;"></video>`
+            : (item.src ? `<img src="${item.src}" alt="${item.caption}" />` : (item.svg || ''));
           if (lbCap) lbCap.textContent = item.caption || '';
           lb.classList.remove('hidden');
           if (global.Translit) global.Translit.applyToNode(lb);
@@ -750,6 +829,8 @@
   document.addEventListener('DOMContentLoaded', () => {
     updateHeaderStats();
 
+    const portalBtn = document.getElementById('btn-portal-back');
+    if (portalBtn) portalBtn.href = getPortalUrl();
     document.getElementById('btn-home').addEventListener('click', () => { closeMobileDrawer(); openHome(); });
     document.getElementById('btn-kontrolni-top').addEventListener('click', () => { closeMobileDrawer(); openKontrolni(currentRoute.chapterId || DEFAULT_CH); });
     const mobMenuBtn = document.getElementById('btn-mobile-menu');
@@ -799,10 +880,19 @@
     const lbEl = document.getElementById('img-lightbox');
     const lbClose = document.getElementById('lightbox-close');
     const lbBackdrop = document.getElementById('lightbox-backdrop');
-    if (lbClose && lbEl) lbClose.addEventListener('click', () => lbEl.classList.add('hidden'));
-    if (lbBackdrop && lbEl) lbBackdrop.addEventListener('click', () => lbEl.classList.add('hidden'));
+    const closeLb = () => {
+      if (!lbEl) return;
+      const lbMedia = document.getElementById('lightbox-media');
+      if (lbMedia) {
+        lbMedia.querySelectorAll('video').forEach((v) => { try { v.pause(); } catch (e) {} });
+        lbMedia.innerHTML = '';
+      }
+      lbEl.classList.add('hidden');
+    };
+    if (lbClose && lbEl) lbClose.addEventListener('click', closeLb);
+    if (lbBackdrop && lbEl) lbBackdrop.addEventListener('click', closeLb);
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && lbEl && !lbEl.classList.contains('hidden')) lbEl.classList.add('hidden');
+      if (e.key === 'Escape' && lbEl && !lbEl.classList.contains('hidden')) closeLb();
     });
 
     const drawer = document.getElementById('formula-drawer');
